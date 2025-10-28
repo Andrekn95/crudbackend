@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/usuario")
+@RequestMapping("/usuarios")
 @CrossOrigin(origins = "*")
 public class UsuarioController {
 
@@ -36,13 +36,22 @@ public class UsuarioController {
 
     // POST create
     @PostMapping
-    public ResponseEntity<Usuarios> create(@RequestBody Usuarios usuario) {
-        Usuarios saved = usuarioService.save(usuario);
+    public ResponseEntity<?> create(@RequestBody Usuarios usuario) {
+
+        if (usuarioService.findByCorreo(usuario.getCorreo()).isPresent()) {
+            return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(String.format("Ya existe un usuario con el correo %s", usuario.getCorreo()));
+        }
+
         try {
-            URI location = new URI("/usuario/" + saved.getId());
+            Usuarios saved = usuarioService.save(usuario);
+            URI location = new URI("/usuarios/" + saved.getId());
             return ResponseEntity.created(location).body(saved);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Error al crear el usuario: " + e.getMessage());
         }
     }
 

@@ -37,6 +37,11 @@ public class UserServiceImpl {
         usuariosRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Usuarios> findByCorreo(String correo) {
+        return usuariosRepository.findByCorreo(correo);
+    }
+
     @Transactional
     public Optional<Usuarios> update(Usuarios usuario, Long id) {
         Optional<Usuarios> usuarioOptional = findById(id);
